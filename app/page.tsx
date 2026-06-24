@@ -2,49 +2,30 @@
 
 import { useState } from "react";
 
+import Sidebar from "../components/Sidebar";
+import TradingChart from "../components/TradingChart";
+import Watchlist from "../components/Watchlist";
+import AIChat from "../components/AIChat";
+
 export default function Home() {
-  const [prompt, setPrompt] = useState("");
-  const [response, setResponse] = useState("");
-
-  async function askGemini() {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        prompt,
-      }),
-    });
-
-    const data = await res.json();
-    setResponse(data.response || data.error);
-  }
+  const [symbol, setSymbol] =
+    useState("OANDA:XAUUSD");
 
   return (
-    <main className="p-10">
-      <h1 className="text-3xl font-bold mb-5">
-        AI Trading Dashboard
-      </h1>
+    <main className="flex h-screen">
+      <Sidebar />
 
-      <textarea
-        className="border p-2 w-full"
-        rows={5}
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Tanyakan sesuatu..."
-      />
+      <div className="flex-1 p-4 bg-zinc-800 overflow-auto">
+        <TradingChart symbol={symbol} />
 
-      <button
-        onClick={askGemini}
-        className="bg-black text-white px-4 py-2 mt-4 rounded"
-      >
-        Kirim
-      </button>
-
-      <div className="mt-6 border p-4 rounded">
-        {response}
+        <AIChat currentSymbol={symbol} />
       </div>
+
+      <Watchlist
+        onSelect={(symbol) =>
+          setSymbol(symbol)
+        }
+      />
     </main>
   );
 }
